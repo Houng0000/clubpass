@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClubPass｜校園社團活動報名與 QR Code 簽到系統</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #d8e0e8;
+      --text: #142030;
+      --text-muted: #55657a;
+      --primary: #0f5c4d;
+      --primary-hover: #0a463a;
+      --primary-soft: #e6f4f0;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --info: #1d4ed8;
+      --info-soft: #dbeafe;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Top bar */
+    header {
+      background: #102536;
+      color: #ffffff;
+      padding: 14px 24px;
+      border-bottom: 3px solid var(--primary);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .brand small {
+      display: block;
+      font-size: 12px;
+      color: #a9bfd4;
+    }
+    .event-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .event-bar select {
+      background: #1a354d;
+      color: #fff;
+      border: 1px solid #355878;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      min-width: 240px;
+    }
+
+    /* Layout & Navigation */
+    main {
+      max-width: 1200px;
+      margin: 20px auto 48px;
+      padding: 0 20px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--surface-muted); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi .label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi .value { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .kpi .sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-muted); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-success:hover { background: #166534; color: #fff; }
+    .btn-warn { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-warn:hover { background: #92400e; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-danger:hover { background: #991b1b; color: #fff; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 13px; font-weight: 600; color: var(--text); }
+    input[type="text"], input[type="email"], input[type="number"], select {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus { outline: 2px solid #99d5c8; border-color: var(--primary); }
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding: 8px 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-ok { background: var(--success-soft); color: var(--success); }
+    .b-warn { background: var(--accent-soft); color: var(--accent); }
+    .b-err { background: var(--danger-soft); color: var(--danger); }
+    .b-info { background: var(--info-soft); color: var(--info); }
+    .b-muted { background: #e2e8f0; color: #475569; }
+
+    /* Tables */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface-muted);
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f9fbfc; }
+    .mono { font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    /* Ticket box */
+    .ticket-box {
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      padding: 18px;
+      background: #f9fdfc;
+      text-align: center;
+    }
+    .ticket-box img {
+      width: 190px;
+      height: 190px;
+      background: #fff;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 10px auto;
+      display: block;
+    }
+
+    /* Check-in feedback banner */
+    .result-banner {
+      padding: 16px 18px;
+      border-radius: 10px;
+      margin-top: 14px;
+      display: none;
+      border-left: 6px solid;
+    }
+    .result-banner.ok {
+      display: block;
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #14532d;
+    }
+    .result-banner.warn {
+      display: block;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #78350f;
+    }
+    .result-banner.err {
+      display: block;
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+    .result-banner h3 { margin: 0 0 4px; font-size: 17px; }
+    .result-banner p { margin: 0; font-size: 14px; }
+
+    /* Scanner area */
+    .scanner-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 12px;
+      text-align: center;
+    }
+    .scanner-box video {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      background: #000;
+      display: none;
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #102536;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .fee-box {
+      background: var(--primary-soft);
+      border: 1px solid #a7d9cc;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+    }
+    .fee-box .price { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .feed-list { list-style: none; padding: 0; margin: 0; }
+    .feed-list li {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark">ClubPass</span>
+        <div>
+          <h1>校園社團活動報名與 QR Code 簽到系統</h1>
+          <small>FastAPI + SQLite + QR Code｜名額鎖定・自動計價・現場防弊點名・時數認證</small>
+        </div>
+      </div>
+      <div class="event-bar">
+        <select id="eventSelector" aria-label="選擇活動"></select>
+        <button class="btn btn-primary" onclick="openCreateEventModal()">＋ 建立新活動</button>
+        <a class="btn" href="/docs" target="_blank" rel="noopener">API 文件</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="eventMeta" class="meta-strip"></div>
+
+    <!-- KPI Summary -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="label">已報名 / 名額上限</div>
+        <div class="value" id="kpiRegistered">-</div>
+        <div class="sub" id="kpiRemaining">剩餘名額：-</div>
+      </div>
+      <div class="kpi">
+        <div class="label">繳費核銷進度</div>
+        <div class="value" id="kpiPaid">-</div>
+        <div class="sub" id="kpiFeeCollected">實收金額：NT$ 0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">現場已簽到（即時出席率）</div>
+        <div class="value" id="kpiCheckedIn">-</div>
+        <div class="progress-track"><div class="progress-fill" id="kpiProgress"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="label">課外組時數認證</div>
+        <div class="value" id="kpiCertified">-</div>
+        <div class="sub" id="kpiHoursPerPerson">每場認證：- 小時</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">1. 點名名單與幹部管理</button>
+      <button class="tab-btn" data-tab="checkin" onclick="switchTab('checkin')">2. 現場掃碼／點名簽到台</button>
+      <button class="tab-btn" data-tab="register" onclick="switchTab('register')">3. 學生線上報名與 QR 票券</button>
+      <button class="tab-btn" data-tab="hours" onclick="switchTab('hours')">4. 時數認證與報表匯出</button>
+    </nav>
+
+    <!-- TAB 1: Dashboard & Roster -->
+    <section id="tab-dashboard" class="panel active">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" id="rosterSearch" placeholder="搜尋學號 / 姓名 / Email / 末五碼..." style="min-width:240px;" oninput="loadRoster()" />
+            <select id="rosterFilter" onchange="loadRoster()">
+              <option value="all">全部名單</option>
+              <option value="checked_in">已簽到</option>
+              <option value="paid_not_checked">已繳費・待簽到</option>
+              <option value="unpaid">尚未繳費</option>
+              <option value="certified">已核發時數</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-primary" onclick="batchCertifyHours()">批次核發已簽到者時數</button>
+            <button class="btn" onclick="exportCsv()">匯出出席報表 CSV</button>
+            <button class="btn" onclick="resetDemoData()">重置示範資料</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>學號</th>
+                <th>姓名</th>
+                <th>身分 / 優惠</th>
+                <th>應繳金額</th>
+                <th>繳費狀態</th>
+                <th>現場簽到狀態</th>
+                <th>時數認證</th>
+                <th>幹部操作</th>
+              </tr>
+            </thead>
+            <tbody id="rosterBody">
+              <tr><td colspan="8" style="text-align:center;color:#64748b;">載入中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Live Check-in Desk -->
+    <section id="tab-checkin" class="panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>現場掃碼／學號快速核銷（&lt; 2 秒入場）</h2>
+          <p style="margin-top:0;font-size:13px;color:var(--text-muted);">
+            支援 <strong>QR 掃碼槍 / 手動貼上 Token / 直接輸入學號</strong>，按 Enter 立即核銷並攔截未繳費與重複入場。
+          </p>
+          <form id="checkinForm" onsubmit="submitCheckIn(event)" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="checkinInput" placeholder="請掃描或輸入 CLUB-... Token 或學號（例：S1120412）" style="flex:1;min-width:220px;" autocomplete="off" />
+            <button type="submit" class="btn btn-primary">立即簽到核銷</button>
+          </form>
+
+          <div id="checkinResult" class="result-banner">
+            <h3 id="checkinResultTitle"></h3>
+            <p id="checkinResultMsg"></p>
+            <div id="checkinResultAction" style="margin-top:10px;"></div>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">快速防弊展示按鈕（課堂 Demo 一鍵測試）：</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-sm" onclick="demoCheckInPaid()">測試正常放行（已繳費名單）</button>
+              <button class="btn btn-sm" onclick="demoCheckInUnpaid()">測試攔截未繳費闖關</button>
+              <button class="btn btn-sm" onclick="demoCheckInDuplicate()">測試攔截重複掃碼</button>
+              <button class="btn btn-sm" onclick="demoCheckInForged()">測試攔截偽造憑證</button>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <h2 style="font-size:14px;margin-bottom:8px;">本次即時核銷紀錄流</h2>
+            <ul id="checkinFeed" class="feed-list">
+              <li style="color:#64748b;">尚無核銷紀錄，請輸入 Token 或掃描 QR Code 開始點名。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>鏡頭掃碼 &amp; 圖片解碼驗票</h2>
+          <div class="scanner-box">
+            <video id="cameraVideo" playsinline muted></video>
+            <div id="cameraStatus" style="padding:26px 10px;font-size:13px;">
+              點擊下方「啟動鏡頭掃碼」即可用電腦或手機相機即時掃描 QR Code；若無鏡頭，也可直接上傳 QR Code 圖片檔測試解碼。
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <button class="btn btn-primary" id="btnStartCam" onclick="startCameraScanner()">啟動鏡頭掃碼</button>
+            <button class="btn" id="btnStopCam" onclick="stopCameraScanner()" style="display:none;">停止鏡頭</button>
+            <label class="btn" style="cursor:pointer;">
+              上傳 QR 圖片驗票
+              <input type="file" id="qrImageInput" accept="image/*" style="display:none;" onchange="scanUploadedQrImage(event)" />
+            </label>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">
+            提示：瀏覽器原生 <code>BarcodeDetector</code> 支援於 Chrome / Edge 本機離線即時掃描鏡頭與 PNG 票券圖檔。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Student Registration & Electronic Ticket -->
+    <section id="tab-register" class="panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>學生線上報名表單（即時鎖定名額與自動算價）</h2>
+          <form id="registerForm" onsubmit="submitRegistration(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="regStudentId">學號（6~12 碼英數字）*</label>
+                <input type="text" id="regStudentId" placeholder="例：S1120888" required />
+              </div>
+              <div class="form-group">
+                <label for="regName">姓名 *</label>
+                <input type="text" id="regName" placeholder="例：林小華" required />
+              </div>
+              <div class="form-group full">
+                <label for="regEmail">校園 Email *</label>
+                <input type="email" id="regEmail" placeholder="例：xiaohua@pu.edu.tw" required />
+              </div>
+              <div class="form-group full">
+                <label>優惠身分勾選（社員 8 折、早鳥再折 50 元，保底 0 元）</label>
+                <div class="checkbox-row">
+                  <label><input type="checkbox" id="regMember" onchange="updateFeePreview()" /> 本社社員（8 折）</label>
+                  <label><input type="checkbox" id="regEarly" onchange="updateFeePreview()" /> 早鳥期間報名（再折 NT$ 50）</label>
+                </div>
+              </div>
+              <div class="form-group full">
+                <label for="regLast5">匯款帳號末五碼（選填，現場繳費可留空）</label>
+                <input type="text" id="regLast5" maxlength="5" placeholder="例如：12345（僅需 5 位數字）" />
+              </div>
+            </div>
+
+            <div class="fee-box">
+              <div>
+                <div style="font-size:13px;font-weight:700;">系統自動試算應繳金額</div>
+                <div style="font-size:12px;color:var(--text-muted);" id="feeFormulaNote">原價 NT$ -</div>
+              </div>
+              <div class="price" id="feePreviewVal">NT$ -</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;">
+              送出報名並生成專屬 QR Code 票券
+            </button>
+          </form>
+
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+            <h2 style="font-size:14px;margin-bottom:8px;">已報名學生補查 QR Code 票券</h2>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="lookupStudentId" placeholder="輸入已報名學號（例：S1120308）" style="flex:1;" />
+              <button class="btn" onclick="lookupStudentTicket()">查詢票券</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>ClubPass 電子入場憑證</h2>
+          <div id="ticketEmpty" style="padding:36px 12px;text-align:center;color:var(--text-muted);font-size:14px;">
+            完成報名或在左側查詢已報名學號後，這裡會即時顯示專屬 QR Code 電子票券，可下載 PNG 或一鍵送往簽到台測試。
+          </div>
+          <div id="ticketDisplay" class="ticket-box" style="display:none;">
+            <div style="font-size:13px;font-weight:700;color:var(--primary);" id="tkEventTitle"></div>
+            <div style="font-size:19px;font-weight:800;margin-top:4px;" id="tkStudent"></div>
+            <div style="margin-top:6px;" id="tkBadges"></div>
+            <img id="tkQrImg" src="" alt="QR Code 憑證" />
+            <div class="mono" id="tkToken" style="word-break:break-all;margin-bottom:8px;"></div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;" id="tkFeeInfo"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+              <button class="btn btn-sm" onclick="copyCurrentToken()">複製 Token</button>
+              <a class="btn btn-sm" id="tkDownloadBtn" href="#" download="clubpass_ticket.png">下載 QR 圖檔</a>
+              <button class="btn btn-sm btn-warn" id="tkPayBtn" onclick="payCurrentTicket()" style="display:none;">核銷繳費</button>
+              <button class="btn btn-sm btn-primary" onclick="sendCurrentTicketToCheckIn()">前往簽到台掃碼測試</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Hours Certification & Export -->
+    <section id="tab-hours" class="panel">
+      <div class="card">
+        <h2>
+          <span>課外組活動時數認證與核銷報表</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" onclick="batchCertifyHours()">一鍵批次核發所有已簽到者時數</button>
+            <button class="btn" onclick="exportCsv()">下載完整出席與時數報表 (CSV)</button>
+          </div>
+        </h2>
+        <p style="margin-top:0;font-size:13px;color:var(--text-muted);">
+          對應課堂規格：僅有<strong>完成現場簽到</strong>的參加者才符合活動認證時數資格，未簽到者系統自動阻擋核發。匯出的 CSV 採 UTF-8 BOM 編碼，Windows Excel 直接開啟不亂碼。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>學號</th>
+                <th>姓名</th>
+                <th>簽到時間</th>
+                <th>認證時數</th>
+                <th>認證狀態</th>
+                <th>核發時間</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="hoursBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create Event Modal -->
+  <div id="createEventModal" class="modal-backdrop" onclick="if(event.target===this) closeCreateEventModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>建立新社團活動（US-01 名額上限 1~500 人）</h3>
+        <button class="btn btn-sm" onclick="closeCreateEventModal()">關閉</button>
+      </div>
+      <form onsubmit="submitCreateEvent(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="neId">活動編號（英數）*</label>
+            <input type="text" id="neId" placeholder="例：GUITAR2026" required />
+          </div>
+          <div class="form-group">
+            <label for="neTitle">活動名稱 *</label>
+            <input type="text" id="neTitle" placeholder="例：吉他社草地音樂節" required />
+          </div>
+          <div class="form-group">
+            <label for="neCap">名額上限（1~500 人）*</label>
+            <input type="number" id="neCap" value="50" min="1" max="500" required />
+          </div>
+          <div class="form-group">
+            <label for="neFee">基本票價（NT$，0 代表免費）*</label>
+            <input type="number" id="neFee" value="200" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="neDate">活動日期時間</label>
+            <input type="text" id="neDate" placeholder="例：2027-01-15 18:30" />
+          </div>
+          <div class="form-group">
+            <label for="neLoc">活動地點</label>
+            <input type="text" id="neLoc" placeholder="例：主顧樓大禮堂" />
+          </div>
+          <div class="form-group">
+            <label for="neHours">課外組認證時數（小時）</label>
+            <input type="number" id="neHours" value="2" min="0" max="24" step="0.5" />
+          </div>
+          <div class="form-group">
+            <label for="neDeadline">報名截止日</label>
+            <input type="text" id="neDeadline" placeholder="例：2027-01-12" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+          <button type="button" class="btn" onclick="closeCreateEventModal()">取消</button>
+          <button type="submit" class="btn btn-primary">建立活動</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let allEvents = [];
+    let currentEventId = "";
+    let currentRegistrations = [];
+    let activeTicket = null;
+    let cameraStream = null;
+    let scanTimer = null;
+    let lastScannedText = "";
+    let lastScannedAt = 0;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.detail || `HTTP ${res.status}`);
+        err.data = data;
+        throw err;
+      }
+      return data;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach((p) => {
+        p.classList.toggle("active", p.id === `tab-${tabName}`);
+      });
+      if (tabName === "checkin") {
+        document.getElementById("checkinInput").focus();
+      } else {
+        stopCameraScanner();
+      }
+      if (tabName === "register") updateFeePreview();
+      if (tabName === "hours") renderHoursTable();
+    }
+
+    async function loadEvents(preferredId = null) {
+      const data = await apiFetch("/api/events");
+      allEvents = data.events || [];
+      const sel = document.getElementById("eventSelector");
+      sel.innerHTML = allEvents
+        .map(
+          (e) =>
+            `<option value="${escapeHtml(e.event_id)}">${escapeHtml(e.title)}（${escapeHtml(e.event_id)}｜${e.registered}/${e.max_capacity}）</option>`
+        )
+        .join("");
+
+      if (preferredId && allEvents.some((e) => e.event_id === preferredId)) {
+        currentEventId = preferredId;
+      } else if (!currentEventId || !allEvents.some((e) => e.event_id === currentEventId)) {
+        currentEventId = allEvents[0]?.event_id || "";
+      }
+      sel.value = currentEventId;
+      sel.onchange = () => {
+        currentEventId = sel.value;
+        refreshCurrentEvent();
+      };
+      if (currentEventId) {
+        await refreshCurrentEvent();
+      }
+    }
+
+    async function refreshCurrentEvent() {
+      await loadRoster();
+      updateFeePreview();
+    }
+
+    function renderSummary(s) {
+      document.getElementById("eventMeta").innerHTML = `
+        <span><strong>活動編號：</strong>${escapeHtml(s.event_id)}</span>
+        <span><strong>日期：</strong>${escapeHtml(s.event_date || "未設定")}</span>
+        <span><strong>地點：</strong>${escapeHtml(s.location || "未設定")}</span>
+        <span><strong>原價：</strong>NT$ ${s.base_fee}</span>
+        <span><strong>報名截止：</strong>${escapeHtml(s.registration_deadline || "額滿為止")}</span>
+      `;
+      document.getElementById("kpiRegistered").textContent = `${s.registered} / ${s.max_capacity}`;
+      document.getElementById("kpiRemaining").textContent =
+        s.remaining > 0 ? `剩餘名額：${s.remaining} 人` : "已額滿（自動鎖定超收）";
+      document.getElementById("kpiPaid").textContent = `${s.paid} / ${s.registered}`;
+      document.getElementById("kpiFeeCollected").textContent = `實收 NT$ ${s.total_collected_fee}（應收 NT$ ${s.total_expected_fee}）`;
+      document.getElementById("kpiCheckedIn").textContent = `${s.checked_in} 人（${s.attendance_rate}%）`;
+      document.getElementById("kpiProgress").style.width = `${Math.min(100, s.attendance_rate)}%`;
+      document.getElementById("kpiCertified").textContent = `${s.certified} 人`;
+      document.getElementById("kpiHoursPerPerson").textContent = `每場可認證：${s.credit_hours} 小時`;
+    }
+
+    async function loadRoster() {
+      if (!currentEventId) return;
+      const search = document.getElementById("rosterSearch").value.trim();
+      const status = document.getElementById("rosterFilter").value;
+      const params = new URLSearchParams({ search, status });
+      const data = await apiFetch(`/api/events/${encodeURIComponent(currentEventId)}/registrations?${params}`);
+      renderSummary(data.summary);
+
+      // Refresh selector counts quietly
+      const opt = document.querySelector(`#eventSelector option[value="${CSS.escape(currentEventId)}"]`);
+      if (opt) {
+        opt.textContent = `${data.summary.title}（${data.summary.event_id}｜${data.summary.registered}/${data.summary.max_capacity}）`;
+      }
+
+      // Keep full list when unfiltered for demo helpers & hours tab
+      if (!search && status === "all") {
+        currentRegistrations = data.registrations;
+      }
+
+      const tbody = document.getElementById("rosterBody");
+      if (!data.registrations.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:24px;">查無符合條件的報名資料</td></tr>`;
+      } else {
+        tbody.innerHTML = data.registrations
+          .map((r) => {
+            const tags = [];
+            tags.push(r.is_member ? '<span class="badge b-info">社員8折</span>' : '<span class="badge b-muted">非社員</span>');
+            if (r.is_early_bird) tags.push('<span class="badge b-warn">早鳥-50</span>');
+
+            const payBadge = r.is_paid
+              ? `<span class="badge b-ok">已繳費</span>${r.payment_last5 ? `<div class="mono" style="color:#64748b;">末五碼:${escapeHtml(r.payment_last5)}</div>` : ""}`
+              : `<span class="badge b-err">未繳費</span>${r.payment_last5 ? `<div class="mono" style="color:#64748b;">登記:${escapeHtml(r.payment_last5)}</div>` : ""}`;
+
+            const checkBadge = r.is_checked_in
+              ? `<span class="badge b-ok">已簽到</span><div style="font-size:11px;color:#64748b;">${escapeHtml(r.checked_in_at)}</div>`
+              : `<span class="badge b-muted">未簽到</span>`;
+
+            const certBadge = r.hours_certified
+              ? `<span class="badge b-info">已認證</span>`
+              : `<span class="badge b-muted">未認證</span>`;
+
+            return `
+              <tr>
+                <td class="mono"><strong>${escapeHtml(r.student_id)}</strong></td>
+                <td>
+                  <strong>${escapeHtml(r.student_name)}</strong>
+                  <div style="font-size:11px;color:#64748b;">${escapeHtml(r.email)}</div>
+                </td>
+                <td>${tags.join(" ")}</td>
+                <td><strong>NT$ ${r.fee}</strong></td>
+                <td>${payBadge}</td>
+                <td>${checkBadge}</td>
+                <td>${certBadge}</td>
+                <td>
+                  <div class="actions-cell">
+                    <button class="btn btn-sm" onclick="viewTicketFromRoster('${escapeHtml(r.student_id)}')">QR票券</button>
+                    ${!r.is_paid ? `<button class="btn btn-sm btn-warn" onclick="confirmPayment('${escapeHtml(r.token)}')">核銷繳費</button>` : ""}
+                    ${!r.is_checked_in ? `<button class="btn btn-sm btn-primary" onclick="quickCheckIn('${escapeHtml(r.token)}')">點名簽到</button>` : `<button class="btn btn-sm" onclick="undoCheckIn('${escapeHtml(r.token)}')">撤銷簽到</button>`}
+                    ${r.is_checked_in && !r.hours_certified ? `<button class="btn btn-sm btn-success" onclick="certifyOne('${escapeHtml(r.token)}')">核發時數</button>` : ""}
+                    <button class="btn btn-sm" style="color:#b91c1c;" onclick="cancelRegistration('${escapeHtml(r.student_id)}', '${escapeHtml(r.student_name)}')">取消</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+      renderHoursTable();
+    }
+
+    async function renderHoursTable() {
+      if (!currentEventId) return;
+      const data = await apiFetch(`/api/events/${encodeURIComponent(currentEventId)}/registrations`);
+      const evtHours = data.summary.credit_hours;
+      const tbody = document.getElementById("hoursBody");
+      if (!data.registrations.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">尚無參加者資料</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.registrations
+        .map((r) => `
+          <tr>
+            <td class="mono"><strong>${escapeHtml(r.student_id)}</strong></td>
+            <td>${escapeHtml(r.student_name)}</td>
+            <td>${r.is_checked_in ? escapeHtml(r.checked_in_at) : '<span class="badge b-muted">尚未簽到</span>'}</td>
+            <td>${r.hours_certified ? `<strong>${evtHours} 小時</strong>` : "0 小時"}</td>
+            <td>${r.hours_certified ? '<span class="badge b-ok">已核發認證</span>' : '<span class="badge b-muted">未核發</span>'}</td>
+            <td>${escapeHtml(r.certified_at || "-")}</td>
+            <td>
+              ${
+                r.hours_certified
+                  ? '<span style="font-size:12px;color:#15803d;">已完成</span>'
+                  : `<button class="btn btn-sm ${r.is_checked_in ? "btn-primary" : ""}" onclick="certifyOne('${escapeHtml(r.token)}')">核發時數</button>`
+              }
+            </td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    // ---- Registration & Fee Preview ----
+    async function updateFeePreview() {
+      if (!currentEventId) return;
+      const isMember = document.getElementById("regMember").checked;
+      const isEarly = document.getElementById("regEarly").checked;
+      try {
+        const res = await apiFetch(
+          `/api/events/${encodeURIComponent(currentEventId)}/fee-preview?is_member=${isMember}&is_early_bird=${isEarly}`
+        );
+        document.getElementById("feePreviewVal").textContent = res.is_free ? "NT$ 0（免費）" : `NT$ ${res.fee}`;
+        const parts = [`原價 NT$ ${res.base_fee}`];
+        if (isMember) parts.push("社員 8 折");
+        if (isEarly) parts.push("早鳥折抵 50 元");
+        document.getElementById("feeFormulaNote").textContent = parts.join(" ＋ ");
+      } catch (_) {}
+    }
+
+    async function submitRegistration(e) {
+      e.preventDefault();
+      try {
+        const res = await apiFetch(`/api/events/${encodeURIComponent(currentEventId)}/register`, {
+          method: "POST",
+          body: JSON.stringify({
+            student_id: document.getElementById("regStudentId").value,
+            student_name: document.getElementById("regName").value,
+            email: document.getElementById("regEmail").value,
+            is_member: document.getElementById("regMember").checked,
+            is_early_bird: document.getElementById("regEarly").checked,
+            payment_last5: document.getElementById("regLast5").value,
+          }),
+        });
+        showToast(res.message);
+        document.getElementById("registerForm").reset();
+        await loadRoster();
+        updateFeePreview();
+        const evt = allEvents.find((x) => x.event_id === currentEventId);
+        renderTicketCard(res.registration, res.qr_base64, evt?.title || currentEventId);
+      } catch (err) {
+        showToast(`報名失敗：${err.message}`);
+      }
+    }
+
+    function renderTicketCard(reg, qrBase64, eventTitle) {
+      activeTicket = reg;
+      document.getElementById("ticketEmpty").style.display = "none";
+      document.getElementById("ticketDisplay").style.display = "block";
+      document.getElementById("tkEventTitle").textContent = eventTitle;
+      document.getElementById("tkStudent").textContent = `${reg.student_name}（${reg.student_id}）`;
+      document.getElementById("tkBadges").innerHTML = `
+        ${reg.is_paid ? '<span class="badge b-ok">已繳費完款</span>' : '<span class="badge b-err">尚未繳費（需核銷後方可入場）</span>'}
+        ${reg.is_checked_in ? '<span class="badge b-info">已簽到入場</span>' : '<span class="badge b-muted">待掃碼入場</span>'}
+      `;
+      document.getElementById("tkQrImg").src = `data:image/png;base64,${qrBase64}`;
+      document.getElementById("tkToken").textContent = reg.token;
+      document.getElementById("tkFeeInfo").textContent = `應繳金額：NT$ ${reg.fee}${reg.payment_last5 ? `｜末五碼 ${reg.payment_last5}` : ""}`;
+      document.getElementById("tkDownloadBtn").href = `/api/qrcode/${encodeURIComponent(reg.token)}.png`;
+      document.getElementById("tkDownloadBtn").download = `ClubPass_${reg.student_id}.png`;
+      document.getElementById("tkPayBtn").style.display = reg.is_paid ? "none" : "inline-flex";
+    }
+
+    async function lookupStudentTicket(sidOverride = null) {
+      const sid = (sidOverride ?? document.getElementById("lookupStudentId").value).trim();
+      if (!sid) return showToast("請輸入學號");
+      try {
+        const data = await apiFetch(`/api/events/${encodeURIComponent(currentEventId)}/ticket/${encodeURIComponent(sid)}`);
+        renderTicketCard(data.registration, data.qr_base64, data.event_title);
+        showToast(`已載入 ${data.registration.student_name} 的專屬憑證`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function viewTicketFromRoster(studentId) {
+      switchTab("register");
+      document.getElementById("lookupStudentId").value = studentId;
+      await lookupStudentTicket(studentId);
+    }
+
+    function copyCurrentToken() {
+      if (!activeTicket) return;
+      navigator.clipboard?.writeText(activeTicket.token);
+      showToast("已複製憑證 Token");
+    }
+
+    async function payCurrentTicket() {
+      if (!activeTicket) return;
+      await confirmPayment(activeTicket.token);
+      await lookupStudentTicket(activeTicket.student_id);
+    }
+
+    function sendCurrentTicketToCheckIn() {
+      if (!activeTicket) return;
+      switchTab("checkin");
+      document.getElementById("checkinInput").value = activeTicket.token;
+      document.getElementById("checkinInput").focus();
+    }
+
+    // ---- Payment, Check-in, Certification Actions ----
+    async function confirmPayment(token) {
+      try {
+        const res = await apiFetch("/api/pay", {
+          method: "POST",
+          body: JSON.stringify({ token }),
+        });
+        showToast(res.message);
+        await loadRoster();
+      } catch (err) {
+        showToast(`核銷失敗：${err.message}`);
+      }
+    }
+
+    async function quickCheckIn(token) {
+      try {
+        const res = await apiFetch("/api/checkin", {
+          method: "POST",
+          body: JSON.stringify({ token }),
+        });
+        showToast(res.message);
+        appendFeed("OK", res.message);
+        await loadRoster();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function undoCheckIn(token) {
+      try {
+        const res = await apiFetch("/api/checkin/undo", {
+          method: "POST",
+          body: JSON.stringify({ token }),
+        });
+        showToast(res.message);
+        await loadRoster();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function certifyOne(token) {
+      try {
+        const res = await apiFetch("/api/certify", {
+          method: "POST",
+          body: JSON.stringify({ token }),
+        });
+        showToast(res.message);
+        await loadRoster();
+      } catch (err) {
+        showToast(`核發失敗：${err.message}`);
+      }
+    }
+
+    async function batchCertifyHours() {
+      try {
+        const res = await apiFetch(`/api/events/${encodeURIComponent(currentEventId)}/certify-all`, {
+          method: "POST",
+        });
+        showToast(res.message);
+        await loadRoster();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function cancelRegistration(studentId, name) {
+      if (!confirm(`確定要取消 ${name}（${studentId}）的報名並釋出名額嗎？`)) return;
+      try {
+        const res = await apiFetch(
+          `/api/events/${encodeURIComponent(currentEventId)}/registrations/${encodeURIComponent(studentId)}`,
+          { method: "DELETE" }
+        );
+        showToast(res.message);
+        await loadRoster();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function exportCsv() {
+      if (!currentEventId) return;
+      window.location.href = `/api/events/${encodeURIComponent(currentEventId)}/export.csv`;
+    }
+
+    async function resetDemoData() {
+      if (!confirm("確定要將資料庫重置回預設的三場示範活動與測試名單嗎？")) return;
+      const res = await apiFetch("/api/demo/reset", { method: "POST" });
+      showToast(res.message);
+      await loadEvents("DANCE2026");
+    }
+
+    // ---- Check-in Desk ----
+    function showCheckInBanner(type, title, msg, extraHtml = "") {
+      const box = document.getElementById("checkinResult");
+      box.className = `result-banner ${type}`;
+      document.getElementById("checkinResultTitle").textContent = title;
+      document.getElementById("checkinResultMsg").textContent = msg;
+      document.getElementById("checkinResultAction").innerHTML = extraHtml;
+    }
+
+    function appendFeed(status, text) {
+      const list = document.getElementById("checkinFeed");
+      if (list.children.length === 1 && list.children[0].textContent.includes("尚無核銷紀錄")) {
+        list.innerHTML = "";
+      }
+      const now = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+      const badge =
+        status === "OK"
+          ? '<span class="badge b-ok">放行</span>'
+          : status === "UNPAID"
+          ? '<span class="badge b-warn">未繳費攔截</span>'
+          : '<span class="badge b-err">防弊攔截</span>';
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${badge} ${escapeHtml(text)}</span><span class="mono" style="color:#64748b;">${now}</span>`;
+      list.prepend(li);
+      while (list.children.length > 10) list.removeChild(list.lastChild);
+    }
+
+    async function runCheckInCode(code) {
+      const value = (code || "").trim();
+      if (!value) return;
+      try {
+        const res = await apiFetch("/api/checkin", {
+          method: "POST",
+          body: JSON.stringify({ token: value, event_id: currentEventId }),
+        });
+        showCheckInBanner("ok", "✔ 簽到核銷成功！允許入場", res.message);
+        appendFeed("OK", res.message);
+        await loadRoster();
+      } catch (err) {
+        const codeType = err.data?.error_code || "ERR";
+        if (codeType === "UNPAID") {
+          const reg = err.data?.registration;
+          const payBtn = reg
+            ? `<button class="btn btn-warn btn-sm" onclick="payAndCheckInNow('${escapeHtml(reg.token)}')">現場收款 NT$ ${reg.fee} 並立即簽到放行</button>`
+            : "";
+          showCheckInBanner("warn", "⚠ 尚未繳費，系統已禁止簽到", err.message, payBtn);
+          appendFeed("UNPAID", err.message);
+        } else if (codeType === "DUPLICATE") {
+          showCheckInBanner("err", "⛔ 偵測到重複簽到，已攔截入場", err.message);
+          appendFeed("ERR", err.message);
+        } else {
+          showCheckInBanner("err", "⛔ 無效或偽造憑證，已拒絕入場", err.message);
+          appendFeed("ERR", err.message);
+        }
+      }
+    }
+
+    async function payAndCheckInNow(token) {
+      await confirmPayment(token);
+      await runCheckInCode(token);
+    }
+
+    async function submitCheckIn(e) {
+      e.preventDefault();
+      const input = document.getElementById("checkinInput");
+      const val = input.value.trim();
+      if (!val) return;
+      await runCheckInCode(val);
+      input.value = "";
+      input.focus();
+    }
+
+    // Demo quick triggers on Check-in tab
+    function demoCheckInPaid() {
+      const target = currentRegistrations.find((r) => r.is_paid && !r.is_checked_in);
+      if (!target) return showToast("目前活動已無「已繳費待簽到」的示範對象，可先報名或重置示範資料");
+      document.getElementById("checkinInput").value = target.token;
+      runCheckInCode(target.token);
+    }
+    function demoCheckInUnpaid() {
+      const target = currentRegistrations.find((r) => !r.is_paid);
+      if (!target) return showToast("目前活動沒有未繳費對象，可至報名頁新增一筆付費報名");
+      document.getElementById("checkinInput").value = target.token;
+      runCheckInCode(target.token);
+    }
+    function demoCheckInDuplicate() {
+      const target = currentRegistrations.find((r) => r.is_checked_in);
+      if (!target) return showToast("目前活動尚無已簽到對象，請先簽到一人後再測試");
+      document.getElementById("checkinInput").value = target.token;
+      runCheckInCode(target.token);
+    }
+    function demoCheckInForged() {
+      const fake = "CLUB-FAKE-S9999999-DEADBEEF";
+      document.getElementById("checkinInput").value = fake;
+      runCheckInCode(fake);
+    }
+
+    // ---- Native Browser QR Scanner (Camera + Uploaded PNG) ----
+    async function startCameraScanner() {
+      const statusEl = document.getElementById("cameraStatus");
+      const video = document.getElementById("cameraVideo");
+      if (!("BarcodeDetector" in window)) {
+        statusEl.textContent = "目前瀏覽器不支援原生 BarcodeDetector，建議使用最新版 Chrome / Edge，或直接使用左側條碼掃碼槍／手動輸入。";
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = cameraStream;
+        await video.play();
+        video.style.display = "block";
+        statusEl.textContent = "鏡頭掃碼中，請將 QR Code 對準畫面...";
+        document.getElementById("btnStartCam").style.display = "none";
+        document.getElementById("btnStopCam").style.display = "inline-flex";
+
+        const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        scanTimer = setInterval(async () => {
+          if (video.readyState < 2) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length > 0) {
+              const text = codes[0].rawValue;
+              const now = Date.now();
+              if (text && (text !== lastScannedText || now - lastScannedAt > 3000)) {
+                lastScannedText = text;
+                lastScannedAt = now;
+                document.getElementById("checkinInput").value = text;
+                await runCheckInCode(text);
+              }
+            }
+          } catch (_) {}
+        }, 350);
+      } catch (err) {
+        statusEl.textContent = `無法啟動鏡頭（${err.message}），請改用「上傳 QR 圖片驗票」或左側輸入框。`;
+      }
+    }
+
+    function stopCameraScanner() {
+      if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      const video = document.getElementById("cameraVideo");
+      if (video) {
+        video.srcObject = null;
+        video.style.display = "none";
+      }
+      const btnStart = document.getElementById("btnStartCam");
+      const btnStop = document.getElementById("btnStopCam");
+      if (btnStart) btnStart.style.display = "inline-flex";
+      if (btnStop) btnStop.style.display = "none";
+    }
+
+    async function scanUploadedQrImage(e) {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      if (!("BarcodeDetector" in window)) {
+        showToast("目前瀏覽器不支援原生圖片 QR 解碼，請用 Chrome / Edge 或直接輸入 Token");
+        return;
+      }
+      try {
+        const bitmap = await createImageBitmap(file);
+        const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        const codes = await detector.detect(bitmap);
+        if (!codes.length) {
+          showToast("圖片中未偵測到有效的 QR Code");
+          return;
+        }
+        const token = codes[0].rawValue;
+        document.getElementById("checkinInput").value = token;
+        await runCheckInCode(token);
+      } catch (err) {
+        showToast(`圖片解碼失敗：${err.message}`);
+      }
+    }
+
+    // ---- Create Event Modal ----
+    function openCreateEventModal() {
+      document.getElementById("createEventModal").classList.add("open");
+    }
+    function closeCreateEventModal() {
+      document.getElementById("createEventModal").classList.remove("open");
+    }
+    async function submitCreateEvent(e) {
+      e.preventDefault();
+      try {
+        const payload = {
+          event_id: document.getElementById("neId").value.trim(),
+          title: document.getElementById("neTitle").value.trim(),
+          max_capacity: Number(document.getElementById("neCap").value),
+          base_fee: Number(document.getElementById("neFee").value),
+          event_date: document.getElementById("neDate").value.trim(),
+          location: document.getElementById("neLoc").value.trim(),
+          credit_hours: Number(document.getElementById("neHours").value),
+          registration_deadline: document.getElementById("neDeadline").value.trim(),
+        };
+        const res = await apiFetch("/api/events", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        showToast(res.message);
+        closeCreateEventModal();
+        e.target.reset();
+        await loadEvents(res.event.event_id);
+      } catch (err) {
+        showToast(`建立失敗：${err.message}`);
+      }
+    }
+
+    // Boot
+    loadEvents();
+  </script>
+</body>
+</html>
