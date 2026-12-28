@@ -1,0 +1,24 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\User\Desktop\HW2\Gx_final\03_Pytest自動化測試與系統實作
+plugins: anyio-4.16.0
+collecting ... collected 15 items
+
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_capacity_default_and_valid_boundaries PASSED [  6%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_capacity_out_of_range_blocked[0] PASSED [ 13%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_capacity_out_of_range_blocked[-10] PASSED [ 20%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_capacity_out_of_range_blocked[501] PASSED [ 26%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_fee_regular_non_member PASSED [ 33%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_fee_member_discount_80_percent PASSED [ 40%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_fee_early_bird_minus_50 PASSED [ 46%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_fee_member_plus_early_bird_stacked PASSED [ 53%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_fee_floor_at_zero_never_negative PASSED [ 60%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_invalid_student_id_or_email_blocked PASSED [ 66%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_duplicate_student_registration_blocked PASSED [ 73%]
+test_club_system.py::TestUnitTicketFeeAndBoundary::test_exact_capacity_limit_blocks_overflow PASSED [ 80%]
+test_club_system.py::TestIntegrationRegistrationToCheckIn::test_end_to_end_register_pay_qrcode_and_checkin PASSED [ 86%]
+test_club_system.py::TestIntegrationRegistrationToCheckIn::test_unpaid_ticket_blocked_until_payment_confirmed PASSED [ 93%]
+test_club_system.py::TestIntegrationRegistrationToCheckIn::test_duplicate_or_forged_qrcode_rejected_at_gate PASSED [100%]
+
+============================= 15 passed in 0.11s ==============================
